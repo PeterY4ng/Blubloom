@@ -125,26 +125,11 @@ public class HomeManager : MonoBehaviour
         VideoPlayer vp = videoGo.GetComponent<VideoPlayer>();
         if (vp == null) vp = videoGo.AddComponent<VideoPlayer>();
 
-        // 如果你已经在 VideoPlayer 上挂了视频，就尊重你挂的，不乱换
-        if (vp.clip == null)
-        {
-            string videoPath = System.IO.Path.Combine(
-                Application.dataPath,
-                "美术资源/背景/404D258C-5705-4801-9A6D-4311511430EC.mp4");
+        // StreamingAssets gives Web players a URL relative to the hosted build.
+        if (string.IsNullOrEmpty(vp.url) && (vp.source == VideoSource.Url || vp.clip == null))
+            vp.url = Application.streamingAssetsPath + "/home.mp4";
 
-            if (System.IO.File.Exists(videoPath))
-            {
-                vp.source = VideoSource.Url;
-                vp.url = videoPath;
-            }
-            else
-            {
-                vp.source = VideoSource.VideoClip;
-                vp.clip = Resources.Load<VideoClip>("Videos/home");
-            }
-        }
-
-        vp.playOnAwake = true;
+        vp.playOnAwake = false;
         vp.isLooping = true;
         vp.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
         vp.renderMode = VideoRenderMode.RenderTexture;
